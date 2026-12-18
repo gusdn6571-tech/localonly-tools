@@ -34,6 +34,7 @@ them in your host's build settings.
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, `sitemap.xml` and `robots.txt` |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Search Console ownership token for the `google-site-verification` meta tag. Defaults to the one in `src/lib/site.ts` |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | AdSense publisher ID (`ca-pub-…`). Loads the AdSense script and fills `/ads.txt` |
 | `NEXT_PUBLIC_ADSENSE_SLOT_BELOW_TOOL` | Ad unit ID for the slot under each tool |
 | `NEXT_PUBLIC_ADSENSE_SLOT_PAGE_END` | Ad unit ID for the slot at the end of each tool page |

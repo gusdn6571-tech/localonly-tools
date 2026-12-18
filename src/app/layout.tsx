@@ -3,7 +3,7 @@ import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
 import Script from "next/script";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { ADSENSE_CLIENT, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { ADSENSE_CLIENT, GOOGLE_SITE_VERIFICATION, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Both families are downloaded at build time and served from this site: no font CDN requests.
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US" },
   twitter: { card: "summary" },
   robots: { index: true, follow: true },
+  verification: { google: GOOGLE_SITE_VERIFICATION },
   formatDetection: { telephone: false },
 };
 

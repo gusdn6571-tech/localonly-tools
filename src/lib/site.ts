@@ -6,6 +6,13 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://localonly-
 export const SITE_DESCRIPTION =
   "Free file tools that run entirely in your browser: remove EXIF data, convert images, merge and split PDFs, redact screenshots and convert JSON, CSV and YAML. Nothing is uploaded.";
 
+/**
+ * Google Search Console ownership token: the `content` of the google-site-verification meta tag.
+ * Not a secret (it is rendered into every page), but removing it un-verifies the property.
+ */
+export const GOOGLE_SITE_VERIFICATION =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "Sj92BKMCQ46G2JwGClQY7Dph5eHdeXRmwKf-Ui6b-Jc";
+
 /** Shown on every tool. */
 export const BADGE_TEXT = "Processed locally in your browser — 0 bytes uploaded";
 
