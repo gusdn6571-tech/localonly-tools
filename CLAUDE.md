@@ -33,7 +33,11 @@ npm run typecheck
 
 ## Deploy
 - Repo / branch: `gusdn6571-tech/micro_util` (private) / `main`
-- 대상: Cloudflare Pages (build `npm run build`, output `out`). 연결 방식·워크플로는 아직 미정.
+- Target: Cloudflare Pages, **Git 연동**(Cloudflare가 직접 빌드). 사용자 결정으로 이 프로젝트는 GitHub Actions 배포를 쓰지 않는다.
+- Trigger: `main` push → production, 그 외 브랜치 → preview 배포
+- Build: `npm test && npm run build`, output `out`, Node는 `.nvmrc`(Cloudflare가 읽음). 빌드 설정은 Cloudflare 대시보드에만 있다.
+- Verify: 배포 주소에서 `/`, `/exif-remover`, `/sitemap.xml` 200, 없는 경로 404
+- Rollback: Cloudflare 대시보드 Deployments에서 이전 배포를 골라 Rollback
 - 배포 전 `NEXT_PUBLIC_SITE_URL`을 실제 도메인으로 설정(canonical·sitemap·robots에 박힘).
 
 ## Gotchas

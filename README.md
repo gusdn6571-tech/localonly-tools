@@ -44,10 +44,23 @@ placeholder in development, so the reserved positions are visible while you work
 
 ## Deploying to Cloudflare Pages
 
-- Build command: `npm run build`
-- Output directory: `out`
-- Set `NEXT_PUBLIC_SITE_URL` to the final domain before building, so canonical URLs and the
-  sitemap point at it.
+The site deploys through the Pages Git integration: Cloudflare builds every push itself. In the
+Cloudflare dashboard go to Workers & Pages, create an application, continue to Pages, choose
+"Import an existing Git repository" and use these settings:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `npm test && npm run build` |
+| Build output directory | `out` |
+| Environment variable | `NEXT_PUBLIC_SITE_URL` = the public address, with no trailing slash |
+
+- A failing test stops the build, so a broken commit never replaces the live site.
+- Node.js is pinned by `.nvmrc`; Cloudflare reads it, so no `NODE_VERSION` variable is needed.
+- `NEXT_PUBLIC_SITE_URL` is baked into canonical URLs, `sitemap.xml` and `robots.txt` at build
+  time. Change it when the domain changes, then retry the deployment.
+- Pushes to `main` go to production. Any other branch gets its own preview address.
 
 `public/_headers` adds security headers and long-lived caching for hashed assets.
 
