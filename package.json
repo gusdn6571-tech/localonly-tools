@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
+  "homepage": "https://localonly-tools.pages.dev",
+  "repository": "github:gusdn6571-tech/localonly-tools",
   "type": "module",
   "scripts": {
     "dev": "next dev",

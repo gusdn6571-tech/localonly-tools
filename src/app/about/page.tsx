@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TextLink } from "@/components/TextLink";
-import { CONTACT_EMAIL, SITE_NAME, SITE_URL, SUPPORT_URL } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL, SOURCE_URL, SUPPORT_URL } from "@/lib/site";
 import { TOOLS } from "@/lib/tools";
 
 const description = `Why ${SITE_NAME} exists, how its tools work on your files without uploading them, and how the site is paid for.`;
@@ -81,6 +81,11 @@ export default function AboutPage() {
 
       <section className="prose-block mt-10">
         <h2 className="mb-3 text-2xl font-bold">Open-source software</h2>
+        <p className="max-w-[68ch]">
+          {SITE_NAME} is open source under the GNU Affero General Public License, version 3.{" "}
+          <TextLink href={SOURCE_URL}>The code is on GitHub</TextLink>, so you can read what each tool does with a
+          file, report a bug, or build and host your own copy.
+        </p>
         <p className="max-w-[68ch]">
           HEIC photos are read by <TextLink href="https://github.com/strukturag/libheif">libheif</TextLink> and{" "}
           <TextLink href="https://github.com/strukturag/libde265">libde265</TextLink>, both released under the GNU

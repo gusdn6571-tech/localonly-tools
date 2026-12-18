@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_NAME, SUPPORT_URL } from "@/lib/site";
+import { SITE_NAME, SOURCE_URL, SUPPORT_URL } from "@/lib/site";
 import { TASKS } from "@/lib/tasks";
 import { TOOLS } from "@/lib/tools";
 
@@ -55,6 +55,11 @@ export function SiteFooter() {
               <Link href="/#check-it-yourself" className="hover:text-ink hover:underline">
                 Check it yourself
               </Link>
+            </li>
+            <li>
+              <a href={SOURCE_URL} rel="noopener noreferrer" className="hover:text-ink hover:underline">
+                Source code
+              </a>
             </li>
             {SUPPORT_URL && (
               <li>

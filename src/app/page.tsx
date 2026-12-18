@@ -3,7 +3,8 @@ import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { LocalBadge } from "@/components/LocalBadge";
-import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { TextLink } from "@/components/TextLink";
+import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOURCE_URL } from "@/lib/site";
 import { TASKS } from "@/lib/tasks";
 import { TOOLS } from "@/lib/tools";
 
@@ -124,6 +125,9 @@ export default function HomePage() {
           </h2>
           <p className="mt-4 max-w-md text-muted">
             &ldquo;No upload&rdquo; is easy to claim and easy to test. It takes about a minute.
+          </p>
+          <p className="mt-3 max-w-md text-muted">
+            Prefer to read the code? <TextLink href={SOURCE_URL}>The source is public</TextLink>.
           </p>
         </div>
         <ol className="envelope rounded-2xl border border-line p-3 sm:p-5">

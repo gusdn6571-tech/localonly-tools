@@ -45,7 +45,11 @@ node scripts/make-share-image.mjs  # public/og.png 다시 그리기(이름·태�
   페이지 간 제목·소개·FAQ 질문 중복을 막는다. 문구에 적는 동작은 실제 도구 동작과 맞아야 한다.
 
 ## Deploy
-- Repo / branch: `gusdn6571-tech/micro_util` (private) / `main`
+- Repo / branch: `gusdn6571-tech/micro_util` (private, Cloudflare가 빌드하는 저장소) / `main`
+- 공개 소스: `gusdn6571-tech/localonly-tools` (public, AGPL-3.0). `main`만 내보내는 미러이고 사이트의 소스 링크(`site.ts`의 `SOURCE_URL`)가 여기를 가리킨다.
+  이 PC의 `origin`은 push URL이 두 개라 `git push origin main` 한 번에 두 저장소로 간다. 새로 클론하면
+  `git remote set-url --add --push origin <주소>`를 두 저장소에 대해 다시 걸고, 커밋 작성자를 GitHub noreply 주소로 맞춘다
+  (`.git/hooks/pre-push`가 다른 주소가 든 푸시를 막는다). `micro_util`은 공개로 바꾸지 않는다.
 - Target: Cloudflare Pages 프로젝트 `localonly-tools` → https://localonly-tools.pages.dev (production).
   **Git 연동**(Cloudflare가 직접 빌드). 사용자 결정으로 이 프로젝트는 GitHub Actions 배포를 쓰지 않는다.
   Cloudflare GitHub 앱은 이 저장소 하나에만 설치돼 있다.
