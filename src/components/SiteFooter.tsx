@@ -29,6 +29,11 @@ export function SiteFooter() {
           <p className="font-semibold">About</p>
           <ul className="mt-2 space-y-1.5 text-muted">
             <li>
+              <Link href="/about" className="hover:text-ink hover:underline">
+                About this site
+              </Link>
+            </li>
+            <li>
               <Link href="/privacy" className="hover:text-ink hover:underline">
                 Privacy
               </Link>

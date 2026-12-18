@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { SITE_NAME } from "@/lib/site";
+import type { ReactNode } from "react";
+import { TextLink } from "@/components/TextLink";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 const description = `What ${SITE_NAME} does and doesn't do with your files and data. Short version: files are processed in your browser and are never uploaded.`;
 
@@ -9,7 +11,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const SECTIONS = [
+const LAST_UPDATED = "December 18, 2026";
+
+const SECTIONS: { heading: string; body: ReactNode[] }[] = [
   {
     heading: "Your files",
     body: [
@@ -20,7 +24,7 @@ const SECTIONS = [
   {
     heading: "What is stored on your device",
     body: [
-      "One setting: your light or dark theme choice, saved in your browser's local storage. It never leaves your device. We set no cookies of our own.",
+      "One setting: your light or dark theme choice, saved in your browser's local storage. It never leaves your device. We set no cookies of our own. Cookies set by the ad provider are covered under Advertising below.",
     ],
   },
   {
@@ -36,10 +40,37 @@ const SECTIONS = [
   {
     heading: "Advertising",
     body: [
-      "Some pages may show ads from Google AdSense to cover running costs. When ads are shown, Google and its partners may use cookies or similar technologies to serve and measure them, as described in Google's own privacy and advertising policies. You can manage ad personalization in your Google ad settings.",
-      "Ad scripts run separately from the tools. They do not receive the files you open here.",
+      "Some pages may show ads from Google AdSense to cover running costs. Ad scripts run separately from the tools. They do not receive the files you open here.",
+      <>
+        When ads are shown, third-party vendors, including Google, use cookies and similar technologies to serve and
+        measure them. These cookies let Google and its partners choose ads based on your earlier visits to this site
+        and to other websites.{" "}
+        <TextLink href="https://policies.google.com/technologies/partner-sites">
+          How Google uses information from sites that use its services
+        </TextLink>{" "}
+        explains what is collected and how it is used.
+      </>,
+      <>
+        You can turn off personalized ads from Google in{" "}
+        <TextLink href="https://adssettings.google.com/">Google Ads Settings</TextLink>. To opt out of personalized
+        ads from other participating vendors, use the choices page at{" "}
+        <TextLink href="https://www.aboutads.info/choices/">aboutads.info</TextLink>.
+      </>,
     ],
   },
+  ...(CONTACT_EMAIL
+    ? [
+        {
+          heading: "Questions",
+          body: [
+            <>
+              Questions about this page can be sent to{" "}
+              <TextLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</TextLink>.
+            </>,
+          ],
+        },
+      ]
+    : []),
 ];
 
 export default function PrivacyPage() {
@@ -49,11 +80,12 @@ export default function PrivacyPage() {
       <p className="mt-4 text-lg text-muted">
         The short version: your files are processed in your browser and are never uploaded.
       </p>
+      <p className="mt-2 text-sm text-muted">Last updated {LAST_UPDATED}</p>
       {SECTIONS.map((section) => (
         <section key={section.heading} className="prose-block mt-10">
           <h2 className="mb-3 text-2xl font-bold">{section.heading}</h2>
-          {section.body.map((paragraph) => (
-            <p key={paragraph} className="max-w-[68ch]">
+          {section.body.map((paragraph, index) => (
+            <p key={index} className="max-w-[68ch]">
               {paragraph}
             </p>
           ))}

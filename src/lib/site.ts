@@ -29,3 +29,6 @@ export type AdPlacement = keyof typeof AD_UNITS;
 
 /** Optional donation link (Ko-fi, GitHub Sponsors…) shown in the footer. */
 export const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL || "";
+
+/** Public contact address. The contact lines on /about and /privacy stay hidden while this is empty. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";

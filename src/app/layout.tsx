@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary" },
   robots: { index: true, follow: true },
   verification: { google: GOOGLE_SITE_VERIFICATION },
+  // AdSense confirms site ownership from this tag: unlike the ad script, it is in the static HTML.
+  ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
   formatDetection: { telephone: false },
 };
 

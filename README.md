@@ -39,6 +39,7 @@ them in your host's build settings.
 | `NEXT_PUBLIC_ADSENSE_SLOT_BELOW_TOOL` | Ad unit ID for the slot under each tool |
 | `NEXT_PUBLIC_ADSENSE_SLOT_PAGE_END` | Ad unit ID for the slot at the end of each tool page |
 | `NEXT_PUBLIC_SUPPORT_URL` | Donation link shown in the footer |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Public contact address shown on `/about` and `/privacy` |
 
 Until the AdSense variables are set, `AdSlot` renders nothing in production and a dashed
 placeholder in development, so the reserved positions are visible while you work.
