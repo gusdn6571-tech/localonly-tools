@@ -3,6 +3,12 @@
 Privacy-first file utilities that run entirely in the browser. There is no backend: `next build`
 writes a static site to `out/`, and every tool processes files on the visitor's device.
 
+Live site: https://localonly-tools.pages.dev
+
+To check the no-upload claim, open any tool, let the page finish loading, switch your browser's
+developer tools to Offline, and use the tool: it keeps working, because there is no server to send
+a file to.
+
 | Route | Tool |
 | --- | --- |
 | `/exif-remover` | Lists the EXIF, GPS, XMP and other hidden data in JPG, PNG and WebP images, then writes clean copies and re-scans them to confirm nothing is left |
@@ -83,3 +89,19 @@ scripts/            preview server and a post-build fix for Windows exports
 Adding a tool: add an entry to `src/lib/tools.ts` (copy, FAQ, metadata), a component in
 `src/components/tools/`, and a `page.tsx` that wraps it in `ToolPage`. The landing page, nav,
 footer and sitemap pick it up from the registry.
+
+## License
+
+Copyright (C) 2026 gusdn6571-tech
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License, version 3, as published by the Free Software Foundation. It is
+distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the
+full text.
+
+If you run a modified copy as a website, section 13 of the license requires you to offer its
+source code to the people who use it.
+
+Third-party code keeps its own license. The HEIC decoder, libheif with libde265 (through
+`libheif-js`), is LGPL-3.0: its text is in [public/licenses/libheif.txt](public/licenses/libheif.txt).
