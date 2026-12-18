@@ -33,12 +33,15 @@ npm run typecheck
 
 ## Deploy
 - Repo / branch: `gusdn6571-tech/micro_util` (private) / `main`
-- Target: Cloudflare Pages, **Git 연동**(Cloudflare가 직접 빌드). 사용자 결정으로 이 프로젝트는 GitHub Actions 배포를 쓰지 않는다.
+- Target: Cloudflare Pages 프로젝트 `localonly-tools` → https://localonly-tools.pages.dev (production).
+  **Git 연동**(Cloudflare가 직접 빌드). 사용자 결정으로 이 프로젝트는 GitHub Actions 배포를 쓰지 않는다.
+  Cloudflare GitHub 앱은 이 저장소 하나에만 설치돼 있다.
 - Trigger: `main` push → production, 그 외 브랜치 → preview 배포
 - Build: `npm test && npm run build`, output `out`, Node는 `.nvmrc`(Cloudflare가 읽음). 빌드 설정은 Cloudflare 대시보드에만 있다.
 - Verify: 배포 주소에서 `/`, `/exif-remover`, `/sitemap.xml` 200, 없는 경로 404
 - Rollback: Cloudflare 대시보드 Deployments에서 이전 배포를 골라 Rollback
-- 배포 전 `NEXT_PUBLIC_SITE_URL`을 실제 도메인으로 설정(canonical·sitemap·robots에 박힘).
+- `NEXT_PUBLIC_SITE_URL`은 Cloudflare에 아직 설정하지 않았다: 코드 기본값이 pages.dev 주소와 같아서다.
+  도메인을 붙이면 Cloudflare 빌드 변수로 넣고 재배포한다(canonical·sitemap·robots에 박힘).
 
 ## Gotchas
 - Next 16.5 정적 익스포트는 `cacheComponents`/`partialPrefetching`과 함께 쓸 수 없다(`next.config.ts`에서 뺌).
