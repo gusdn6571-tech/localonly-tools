@@ -16,7 +16,7 @@ npm run typecheck
 
 ## Layout
 - `src/lib/tools.ts` — 도구 레지스트리(카피·FAQ·메타). 랜딩·내비·푸터·sitemap이 여기서 파생됨
-- `src/lib/site.ts` — 사이트 URL, AdSense, 후원 링크 (전부 `NEXT_PUBLIC_*` 빌드타임 env)
+- `src/lib/site.ts` — 사이트 URL, AdSense, 후원 링크, 연락처 (전부 `NEXT_PUBLIC_*` 빌드타임 env)
 - `src/lib/*.ts` — 프레임워크 무관 로직: `exif`(메타데이터 스캔), `strip`(바이트 단위 제거),
   `image`(캔버스 재인코딩), `csv`, `data-convert`, `page-ranges`, `redact`
 - `src/components/ToolPage.tsx` — 모든 도구 라우트의 공통 틀(H1·배지·How-to·FAQ·JSON-LD·AdSlot)
@@ -43,6 +43,9 @@ npm run typecheck
 - Search Console: `https://localonly-tools.pages.dev/` URL 접두어 속성, `sitemap.xml` 제출됨(2026-12-18).
   소유권은 루트 레이아웃의 `google-site-verification` 메타태그(`site.ts`의 `GOOGLE_SITE_VERIFICATION`)로 확인한다.
   이 태그를 지우면 확인이 풀린다. 도메인을 붙이면 새 주소로 속성을 추가하고 sitemap을 다시 제출한다.
+- AdSense: 게시자 ID는 Cloudflare **Production** 빌드 변수 `NEXT_PUBLIC_ADSENSE_CLIENT`에만 있다(레포·로컬·preview 배포에는 없음).
+  설정되면 `google-adsense-account` 메타태그, `/ads.txt`, 광고 스크립트가 켜진다. 광고 단위 ID
+  (`NEXT_PUBLIC_ADSENSE_SLOT_*`)를 넣기 전에는 `AdSlot`이 비어 있다. 변수를 바꾸면 재배포해야 반영된다.
 - `NEXT_PUBLIC_SITE_URL`은 Cloudflare에 아직 설정하지 않았다: 코드 기본값이 pages.dev 주소와 같아서다.
   도메인을 붙이면 Cloudflare 빌드 변수로 넣고 재배포한다(canonical·sitemap·robots에 박힘).
 
