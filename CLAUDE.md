@@ -11,11 +11,15 @@ npm test             # node --test, src/lib/*.test.ts (의존성 없음)
 npm run build        # next build + scripts/fix-export-segments.mjs + scripts/drop-worker-source.mjs → out/
 npm run preview      # out/ 정적 서빙 http://localhost:4173 (Cloudflare Pages처럼 clean URL)
 npm run typecheck
+node scripts/indexnow.mjs          # 배포 후: Bing·Yandex·Naver 등에 sitemap의 URL 전체를 알림
+node scripts/make-share-image.mjs  # public/og.png 다시 그리기(이름·태그라인이 바뀔 때만)
 ```
 프리뷰: `.claude/launch.json`의 `dev` / `preview`.
 
 ## Layout
 - `src/lib/tools.ts` — 도구 레지스트리(카피·FAQ·메타). 랜딩·내비·푸터·sitemap이 여기서 파생됨
+- `src/lib/tasks.ts` — 검색용 작업 페이지 레지스트리(`/heic-to-jpg`, `/merge-pdf` …). 기존 도구를 설정만 미리 골라 여는 페이지이고
+  문구·FAQ는 페이지마다 따로 쓴다. 홈·푸터·도구 페이지의 링크와 sitemap이 여기서 파생됨
 - `src/lib/site.ts` — 사이트 URL, AdSense, 후원 링크, 연락처 (전부 `NEXT_PUBLIC_*` 빌드타임 env)
 - `src/lib/*.ts` — 프레임워크 무관 로직: `exif`(메타데이터 스캔), `strip`(바이트 단위 제거),
   `image`(캔버스 재인코딩), `csv`, `data-convert`, `page-ranges`, `redact`,
@@ -36,6 +40,9 @@ npm run typecheck
   enum·parameter property 등 지울 수 없는 TS 문법 금지(`erasableSyntaxOnly`).
 - UI 문구는 영어, sentence case. 색은 `globals.css`의 CSS 변수(`bg-paper`, `text-muted`, `border-line` …)만 사용.
 - 새 도구 = `tools.ts` 항목 + `components/tools/X.tsx` + `app/<slug>/page.tsx`.
+- 새 작업 페이지 = `tasks.ts` 항목 + `app/<slug>/page.tsx`(도구 컴포넌트에 `initial*` 프롭으로 시작 설정 전달).
+  키워드만 바꾼 복제 페이지는 만들지 않는다(도어웨이 페이지로 검색·광고 심사에 불리). `tasks.test.ts`가 제목·설명 길이와
+  페이지 간 제목·소개·FAQ 질문 중복을 막는다. 문구에 적는 동작은 실제 도구 동작과 맞아야 한다.
 
 ## Deploy
 - Repo / branch: `gusdn6571-tech/micro_util` (private) / `main`
@@ -49,6 +56,9 @@ npm run typecheck
 - Search Console: `https://localonly-tools.pages.dev/` URL 접두어 속성, `sitemap.xml` 제출됨(2026-12-18).
   소유권은 루트 레이아웃의 `google-site-verification` 메타태그(`site.ts`의 `GOOGLE_SITE_VERIFICATION`)로 확인한다.
   이 태그를 지우면 확인이 풀린다. 도메인을 붙이면 새 주소로 속성을 추가하고 sitemap을 다시 제출한다.
+- IndexNow: 키는 `public/<32자리 hex>.txt`(비밀 아님, 파일 이름과 내용이 같다). 페이지를 추가·변경해 배포한 뒤
+  `node scripts/indexnow.mjs`를 손으로 돌린다. Google은 IndexNow를 쓰지 않으므로 Search Console의 sitemap이 따로 필요하다.
+- 공유 미리보기: 모든 페이지의 `og:image`는 `public/og.png` 하나(`site.ts`의 `SHARE_IMAGE`).
 - AdSense: 게시자 ID는 Cloudflare **Production** 빌드 변수 `NEXT_PUBLIC_ADSENSE_CLIENT`에만 있다(레포·로컬·preview 배포에는 없음).
   설정되면 `google-adsense-account` 메타태그, `/ads.txt`, 광고 스크립트가 켜진다. 광고 단위 ID
   (`NEXT_PUBLIC_ADSENSE_SLOT_*`)를 넣기 전에는 `AdSlot`이 비어 있다. 변수를 바꾸면 재배포해야 반영된다.
@@ -64,6 +74,9 @@ npm run typecheck
   404가 난다(Next 내부에서 `\`를 `.`으로 못 바꿈). `scripts/fix-export-segments.mjs`가 빌드 뒤에 펴 준다.
 - Chromium은 캔버스 JPEG/WebP 출력에 ICC 프로파일을 직접 넣는다. 그래서 재인코딩 후 `stripAncillaryData`로
   한 번 더 걷어낸다. "메타데이터 0" 검증은 이 단계에 의존한다.
+- `tools.ts`·`tasks.ts`는 `tasks.test.ts`가 Node로 직접 읽는다. 그래서 `tools.ts`도 `./site.ts`처럼 확장자를 붙여 import 하고,
+  `next`에서는 타입만 가져온다.
+- YAML은 `parseAllDocuments` + `merge: true`로 읽는다: `---`로 나뉜 여러 문서는 문서별 목록이 되고 `<<` 병합 키는 펼쳐진다.
 - 최신 V8의 `JSON.parse` 오류에는 위치가 없는 경우가 있어 `findJsonError`로 줄·열을 직접 계산한다.
 - 실기기(iOS Safari 등) 동작은 미검증: Safari는 캔버스 WebP 인코딩을 못 할 수 있어 PNG 폴백 경로가 있다.
 - HEIC: 브라우저 자체 디코딩을 먼저 시도하고(Safari 17+), 실패하면 libheif 워커로 넘어간다. Chromium에서만 검증했고

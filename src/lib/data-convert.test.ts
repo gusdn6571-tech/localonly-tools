@@ -38,6 +38,43 @@ test("reports invalid input with a line number", () => {
   assert.match(yaml.ok ? "" : yaml.error, /line \d+, column \d+/);
 });
 
+test("turns a multi-document YAML file into a list, one entry per document", () => {
+  const manifests = "kind: Service\n---\nkind: Deployment\n";
+  assert.deepEqual(JSON.parse(convert(manifests, "yaml", "json")), [{ kind: "Service" }, { kind: "Deployment" }]);
+  // A leading or trailing separator is not a document of its own.
+  assert.deepEqual(JSON.parse(convert("---\na: 1\n---\n", "yaml", "json")), { a: 1 });
+  assert.equal(convert("# nothing but a comment", "yaml", "json"), "null");
+
+  const broken = convertData("a: 1\n---\nb: [", "yaml", "json", DEFAULT_OPTIONS);
+  assert.equal(broken.ok, false);
+  assert.match(broken.ok ? "" : broken.error, /line \d+, column \d+/);
+});
+
+test("expands YAML anchors, aliases and merge keys", () => {
+  const yaml = "base: &base\n  image: app\n  restart: always\nweb:\n  <<: *base\n  ports: [80]\ncopy: *base";
+  assert.deepEqual(JSON.parse(convert(yaml, "yaml", "json")), {
+    base: { image: "app", restart: "always" },
+    web: { image: "app", restart: "always", ports: [80] },
+    copy: { image: "app", restart: "always" },
+  });
+});
+
+test("follows YAML 1.2 for unquoted values", () => {
+  const yaml = 'version: 1.10\nzip: 0123\nenabled: no\nquoted: "1.10"';
+  assert.deepEqual(JSON.parse(convert(yaml, "yaml", "json")), { version: 1.1, zip: 123, enabled: "no", quoted: "1.10" });
+});
+
+test("writes one CSV column per key, whatever shape the JSON has", () => {
+  assert.equal(convert('{"a":1,"b":{"c":2},"tags":["x","y"]}', "json", "csv"), 'a,b.c,tags\n1,2,"[""x"",""y""]"');
+  assert.equal(convert("[1,2,3]", "json", "csv"), "value\n1\n2\n3");
+  assert.equal(convert('[{"a":1},{"b":2}]', "json", "csv"), "a,b\n1,\n,2");
+});
+
+test("keeps CSV rows flat and empty cells as empty text", () => {
+  const csv = 'user.name,age,note\nAda,,"line one\nline two"';
+  assert.deepEqual(JSON.parse(convert(csv, "csv", "json")), [{ "user.name": "Ada", age: "", note: "line one\nline two" }]);
+});
+
 test("treats blank input as nothing to do", () => {
   assert.deepEqual(convertData("  \n", "json", "csv", DEFAULT_OPTIONS), { ok: true, output: "", summary: "" });
 });

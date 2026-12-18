@@ -49,10 +49,24 @@ function FormatPicker({ label, value, onChange }: { label: string; value: DataFo
   );
 }
 
-export function DataConverter() {
+/** The sample in the format a page starts with, so "Load sample" on /csv-to-json loads CSV. */
+function sampleIn(format: DataFormat): string {
+  if (format === "json") return SAMPLE;
+  const converted = convertData(SAMPLE, "json", format, DEFAULT_OPTIONS);
+  return converted.ok ? converted.output : SAMPLE;
+}
+
+/** The starting formats can be set by a task page such as /yaml-to-json. */
+export function DataConverter({
+  initialFrom = "json",
+  initialTo = "csv",
+}: {
+  initialFrom?: DataFormat;
+  initialTo?: DataFormat;
+}) {
   const [input, setInput] = useState("");
-  const [from, setFrom] = useState<DataFormat>("json");
-  const [to, setTo] = useState<DataFormat>("csv");
+  const [from, setFrom] = useState<DataFormat>(initialFrom);
+  const [to, setTo] = useState<DataFormat>(initialTo);
   const [options, setOptions] = useState<ConvertOptions>(DEFAULT_OPTIONS);
   const [sourceName, setSourceName] = useState("");
   const [copied, setCopied] = useState(false);
@@ -133,8 +147,8 @@ export function DataConverter() {
                 type="button"
                 className="btn btn-quiet"
                 onClick={() => {
-                  setInput(SAMPLE);
-                  setFrom("json");
+                  setInput(sampleIn(initialFrom));
+                  setFrom(initialFrom);
                   setSourceName("");
                   setFileError("");
                 }}

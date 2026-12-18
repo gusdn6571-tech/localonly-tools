@@ -7,6 +7,17 @@ export const SITE_DESCRIPTION =
   "Free file tools that run entirely in your browser: remove EXIF data, convert images, merge and split PDFs, redact screenshots and convert JSON, CSV and YAML. Nothing is uploaded.";
 
 /**
+ * Preview picture for links shared in chats and on social sites (`public/og.png`).
+ * Redraw it with `node scripts/make-share-image.mjs` if the name or tagline changes.
+ */
+export const SHARE_IMAGE = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: `${SITE_NAME}: file tools that run in your browser, with nothing uploaded`,
+};
+
+/**
  * Google Search Console ownership token: the `content` of the google-site-verification meta tag.
  * Not a secret (it is rendered into every page), but removing it un-verifies the property.
  */

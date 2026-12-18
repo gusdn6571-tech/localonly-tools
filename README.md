@@ -11,6 +11,11 @@ writes a static site to `out/`, and every tool processes files on the visitor's 
 | `/screenshot-redact` | Canvas editor: black, blur or pixelate boxes over a screenshot, export or copy a PNG |
 | `/json-csv-converter` | JSON, CSV and YAML converter, formatter and validator with copy and download |
 
+Eight task pages open one of these tools with the settings for a single job already chosen, each
+with its own steps and answers: `/heic-to-jpg`, `/webp-to-jpg`, `/compress-images`, `/merge-pdf`,
+`/split-pdf`, `/json-to-csv`, `/csv-to-json` and `/yaml-to-json`. They are defined in
+`src/lib/tasks.ts`.
+
 Every tool page has its own H1, meta title and description, canonical URL, FAQ with
 structured data, and the badge "Processed locally in your browser — 0 bytes uploaded".
 

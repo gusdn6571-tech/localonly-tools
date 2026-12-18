@@ -28,10 +28,17 @@ const FORMATS: OutputType[] = ["image/webp", "image/jpeg", "image/png"];
 
 let nextId = 0;
 
-export function ImageConverter() {
+/** The starting format and quality can be set by a task page such as /heic-to-jpg. */
+export function ImageConverter({
+  initialType = "image/webp",
+  initialQuality = 80,
+}: {
+  initialType?: OutputType;
+  initialQuality?: number;
+}) {
   const [items, setItems] = useState<Item[]>([]);
-  const [type, setType] = useState<OutputType>("image/webp");
-  const [quality, setQuality] = useState(80);
+  const [type, setType] = useState<OutputType>(initialType);
+  const [quality, setQuality] = useState(initialQuality);
   const [maxSide, setMaxSide] = useState("");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [zipping, setZipping] = useState(false);

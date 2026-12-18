@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME } from "./site";
+import { SHARE_IMAGE, SITE_NAME } from "./site.ts";
 
 export type ToolSlug =
   | "exif-remover"
@@ -24,7 +24,7 @@ export type Tool = {
   faq: { question: string; answer: string }[];
 };
 
-const NO_UPLOAD_ANSWER =
+export const NO_UPLOAD_ANSWER =
   "No. The file is read by JavaScript running in this browser tab, and the result is built on your device. There is no server that receives files. You can check by opening your browser's network panel while you use the tool, or by going offline after the page has loaded: it keeps working.";
 
 export const TOOLS: Tool[] = [
@@ -77,7 +77,7 @@ export const TOOLS: Tool[] = [
     summary:
       "Convert a batch of images, iPhone HEIC photos included, to JPG, PNG or WebP, shrink them with a quality slider and download one ZIP.",
     formats: "HEIC, WebP, PNG, JPG",
-    metaTitle: "Convert HEIC to JPG, PNG, WebP & Compress Images",
+    metaTitle: "Convert & Compress Images: JPG, PNG, WebP, HEIC",
     metaDescription:
       "Convert iPhone HEIC photos and other images to JPG, PNG or WebP in batches, with a quality slider and ZIP download. Runs in your browser: nothing is uploaded.",
     h1: "Convert and compress images",
@@ -264,20 +264,27 @@ export function getTool(slug: ToolSlug): Tool {
   return tool;
 }
 
-export function toolMetadata(tool: Tool): Metadata {
-  const path = `/${tool.slug}`;
+/** Metadata for a tool route or one of its task pages (`tasks.ts`): both carry the same three fields. */
+export function toolMetadata(page: { slug: string; metaTitle: string; metaDescription: string }): Metadata {
+  const path = `/${page.slug}`;
   return {
-    title: tool.metaTitle,
-    description: tool.metaDescription,
+    title: page.metaTitle,
+    description: page.metaDescription,
     alternates: { canonical: path },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
       locale: "en_US",
       url: path,
-      title: tool.metaTitle,
-      description: tool.metaDescription,
+      title: page.metaTitle,
+      description: page.metaDescription,
+      images: [SHARE_IMAGE],
     },
-    twitter: { card: "summary", title: tool.metaTitle, description: tool.metaDescription },
+    twitter: {
+      card: "summary_large_image",
+      title: page.metaTitle,
+      description: page.metaDescription,
+      images: [SHARE_IMAGE.url],
+    },
   };
 }

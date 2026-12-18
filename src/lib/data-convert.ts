@@ -1,4 +1,4 @@
-import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { parseAllDocuments, stringify as stringifyYaml } from "yaml";
 import { csvToObjects, toCsv, type CsvDelimiter } from "./csv.ts";
 
 export type DataFormat = "json" | "csv" | "yaml";
@@ -19,12 +19,29 @@ export type ConvertResult =
   | { ok: true; output: string; summary: string }
   | { ok: false; error: string };
 
+/**
+ * Reads every document in the text. One document gives its value; a file with several, such as
+ * a set of Kubernetes manifests split by `---`, gives a list with one entry per document.
+ * Merge keys (`<<: *anchor`) are expanded, as the tools that read these files do.
+ */
+function parseYamlText(text: string): unknown {
+  const docs = parseAllDocuments(text, { merge: true });
+  for (const doc of docs) {
+    if (doc.errors.length > 0) throw doc.errors[0];
+  }
+  const values = docs.map((doc) => doc.toJS() as unknown);
+  if (values.length <= 1) return values[0] ?? null;
+  // A stray `---` at the start or end makes an empty document: not worth an entry.
+  const filled = values.filter((value) => value !== null);
+  return filled.length === 1 ? filled[0] : filled;
+}
+
 export function parseData(text: string, format: DataFormat, options: ConvertOptions): unknown {
   switch (format) {
     case "json":
       return JSON.parse(text);
     case "yaml":
-      return parseYaml(text);
+      return parseYamlText(text);
     case "csv":
       return csvToObjects(text, { delimiter: options.delimiter, detectTypes: options.detectTypes });
   }

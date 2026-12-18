@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { TASKS } from "@/lib/tasks";
 import { TOOLS } from "@/lib/tools";
 
 // Required for `output: "export"`: write sitemap.xml once, at build time.
@@ -14,6 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.9,
+    })),
+    ...TASKS.map((task) => ({
+      url: `${SITE_URL}/${task.slug}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
     })),
     { url: `${SITE_URL}/about`, lastModified, changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/privacy`, lastModified, changeFrequency: "yearly", priority: 0.3 },

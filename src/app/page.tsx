@@ -3,7 +3,8 @@ import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { LocalBadge } from "@/components/LocalBadge";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { TASKS } from "@/lib/tasks";
 import { TOOLS } from "@/lib/tools";
 
 const title = `${SITE_NAME}: Private File Tools That Run in Your Browser`;
@@ -12,8 +13,16 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", url: "/", title, description: SITE_DESCRIPTION },
-  twitter: { card: "summary", title, description: SITE_DESCRIPTION },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    url: "/",
+    title,
+    description: SITE_DESCRIPTION,
+    images: [SHARE_IMAGE],
+  },
+  twitter: { card: "summary_large_image", title, description: SITE_DESCRIPTION, images: [SHARE_IMAGE.url] },
 };
 
 const CHECKS = [
@@ -86,6 +95,25 @@ export default function HomePage() {
           ))}
         </ul>
       </section>
+
+      <nav aria-labelledby="tasks" className="mt-10 sm:px-3">
+        <h2 id="tasks" className="text-sm font-semibold">
+          Or go straight to a job
+        </h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {TASKS.map((task) => (
+            <li key={task.slug}>
+              <Link
+                href={`/${task.slug}`}
+                title={task.summary}
+                className="block rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-ink"
+              >
+                {task.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <AdSlot placement="belowTool" className="mt-14" />
 

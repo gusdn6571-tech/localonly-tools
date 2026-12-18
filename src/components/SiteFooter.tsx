@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { SITE_NAME, SUPPORT_URL } from "@/lib/site";
+import { TASKS } from "@/lib/tasks";
 import { TOOLS } from "@/lib/tools";
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 text-sm sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 text-sm sm:px-6 sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
           <p className="font-display text-base font-bold">{SITE_NAME}</p>
           <p className="mt-2 text-muted">
@@ -20,6 +21,18 @@ export function SiteFooter() {
               <li key={tool.slug}>
                 <Link href={`/${tool.slug}`} className="hover:text-ink hover:underline">
                   {tool.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Common jobs">
+          <p className="font-semibold">Common jobs</p>
+          <ul className="mt-2 space-y-1.5 text-muted">
+            {TASKS.map((task) => (
+              <li key={task.slug}>
+                <Link href={`/${task.slug}`} className="hover:text-ink hover:underline">
+                  {task.name}
                 </Link>
               </li>
             ))}

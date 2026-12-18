@@ -37,8 +37,9 @@ function OutcomeLine({ outcome }: { outcome: Outcome }) {
   );
 }
 
-export function PdfTool() {
-  const [mode, setMode] = useState<"merge" | "extract">("merge");
+/** The starting mode can be set by a task page such as /split-pdf. */
+export function PdfTool({ initialMode = "merge" }: { initialMode?: "merge" | "extract" }) {
+  const [mode, setMode] = useState<"merge" | "extract">(initialMode);
 
   return (
     <div className="space-y-5">
