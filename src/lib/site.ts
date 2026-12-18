@@ -1,0 +1,24 @@
+export const SITE_NAME = "LocalOnly Tools";
+
+/** Public origin, without a trailing slash. Used for canonical URLs, the sitemap and robots.txt. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://localonly-tools.pages.dev").replace(/\/+$/, "");
+
+export const SITE_DESCRIPTION =
+  "Free file tools that run entirely in your browser: remove EXIF data, convert images, merge and split PDFs, redact screenshots and convert JSON, CSV and YAML. Nothing is uploaded.";
+
+/** Shown on every tool. */
+export const BADGE_TEXT = "Processed locally in your browser — 0 bytes uploaded";
+
+/** AdSense publisher ID, for example "ca-pub-1234567890123456". Ads stay off while this is empty. */
+export const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "";
+
+/** Ad unit IDs created in the AdSense dashboard, one per placement. */
+export const AD_UNITS = {
+  belowTool: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BELOW_TOOL || "",
+  pageEnd: process.env.NEXT_PUBLIC_ADSENSE_SLOT_PAGE_END || "",
+} as const;
+
+export type AdPlacement = keyof typeof AD_UNITS;
+
+/** Optional donation link (Ko-fi, GitHub Sponsors…) shown in the footer. */
+export const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL || "";

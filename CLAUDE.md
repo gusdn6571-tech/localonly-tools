@@ -1,0 +1,47 @@
+# LocalOnly Tools
+
+@AGENTS.md
+
+브라우저에서만 동작하는 파일 유틸 모음(영문 사이트). 백엔드·API 라우트 없음, `output: "export"` 정적 사이트.
+
+## Commands
+```bash
+npm run dev          # http://localhost:3000
+npm test             # node --test, src/lib/*.test.ts (의존성 없음)
+npm run build        # next build + scripts/fix-export-segments.mjs → out/
+npm run preview      # out/ 정적 서빙 http://localhost:4173 (Cloudflare Pages처럼 clean URL)
+npm run typecheck
+```
+프리뷰: `.claude/launch.json`의 `dev` / `preview`.
+
+## Layout
+- `src/lib/tools.ts` — 도구 레지스트리(카피·FAQ·메타). 랜딩·내비·푸터·sitemap이 여기서 파생됨
+- `src/lib/site.ts` — 사이트 URL, AdSense, 후원 링크 (전부 `NEXT_PUBLIC_*` 빌드타임 env)
+- `src/lib/*.ts` — 프레임워크 무관 로직: `exif`(메타데이터 스캔), `strip`(바이트 단위 제거),
+  `image`(캔버스 재인코딩), `csv`, `data-convert`, `page-ranges`, `redact`
+- `src/components/ToolPage.tsx` — 모든 도구 라우트의 공통 틀(H1·배지·How-to·FAQ·JSON-LD·AdSlot)
+- `src/components/tools/*` — 도구별 클라이언트 컴포넌트
+- `src/app/<slug>/page.tsx` — 라우트. 메타데이터는 `toolMetadata(tool)`
+
+## Conventions
+- 파일은 절대 서버로 보내지 않는다. `fetch`/API 라우트/서버 액션/외부 CDN 스크립트 추가 금지(광고 스크립트 제외).
+- 도구가 쓰는 라이브러리는 동적 import 하지 말고 정적 import: 페이지 로드 후 오프라인에서도 동작해야 함.
+- `src/lib`에서 테스트 대상 모듈의 상대 import는 `.ts` 확장자를 붙인다(Node가 타입 스트리핑으로 직접 실행).
+  enum·parameter property 등 지울 수 없는 TS 문법 금지(`erasableSyntaxOnly`).
+- UI 문구는 영어, sentence case. 색은 `globals.css`의 CSS 변수(`bg-paper`, `text-muted`, `border-line` …)만 사용.
+- 새 도구 = `tools.ts` 항목 + `components/tools/X.tsx` + `app/<slug>/page.tsx`.
+
+## Deploy
+- Repo / branch: `gusdn6571-tech/micro_util` (private) / `main`
+- 대상: Cloudflare Pages (build `npm run build`, output `out`). 연결 방식·워크플로는 아직 미정.
+- 배포 전 `NEXT_PUBLIC_SITE_URL`을 실제 도메인으로 설정(canonical·sitemap·robots에 박힘).
+
+## Gotchas
+- Next 16.5 정적 익스포트는 `cacheComponents`/`partialPrefetching`과 함께 쓸 수 없다(`next.config.ts`에서 뺌).
+  `sitemap.ts`·`robots.ts`·라우트 핸들러에는 `export const dynamic = "force-static"` 필요.
+- Windows에서 빌드하면 세그먼트 프리페치 파일이 `out/<route>/__next.<route>/__PAGE__.txt`로 중첩 생성되어
+  404가 난다(Next 내부에서 `\`를 `.`으로 못 바꿈). `scripts/fix-export-segments.mjs`가 빌드 뒤에 펴 준다.
+- Chromium은 캔버스 JPEG/WebP 출력에 ICC 프로파일을 직접 넣는다. 그래서 재인코딩 후 `stripAncillaryData`로
+  한 번 더 걷어낸다. "메타데이터 0" 검증은 이 단계에 의존한다.
+- 최신 V8의 `JSON.parse` 오류에는 위치가 없는 경우가 있어 `findJsonError`로 줄·열을 직접 계산한다.
+- 실기기(iOS Safari 등) 동작은 미검증: Safari는 캔버스 WebP 인코딩을 못 할 수 있어 PNG 폴백 경로가 있다.
