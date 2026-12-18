@@ -40,6 +40,9 @@ npm run typecheck
 - Build: `npm test && npm run build`, output `out`, Node는 `.nvmrc`(Cloudflare가 읽음). 빌드 설정은 Cloudflare 대시보드에만 있다.
 - Verify: 배포 주소에서 `/`, `/exif-remover`, `/sitemap.xml` 200, 없는 경로 404
 - Rollback: Cloudflare 대시보드 Deployments에서 이전 배포를 골라 Rollback
+- Search Console: `https://localonly-tools.pages.dev/` URL 접두어 속성, `sitemap.xml` 제출됨(2026-12-18).
+  소유권은 루트 레이아웃의 `google-site-verification` 메타태그(`site.ts`의 `GOOGLE_SITE_VERIFICATION`)로 확인한다.
+  이 태그를 지우면 확인이 풀린다. 도메인을 붙이면 새 주소로 속성을 추가하고 sitemap을 다시 제출한다.
 - `NEXT_PUBLIC_SITE_URL`은 Cloudflare에 아직 설정하지 않았다: 코드 기본값이 pages.dev 주소와 같아서다.
   도메인을 붙이면 Cloudflare 빌드 변수로 넣고 재배포한다(canonical·sitemap·robots에 박힘).
 
