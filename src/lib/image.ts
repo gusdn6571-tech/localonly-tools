@@ -14,14 +14,20 @@ export const OUTPUT_LABEL: Record<OutputType, string> = {
   "image/webp": "WebP",
 };
 
-type Decoded = {
+export type Decoded = {
   source: CanvasImageSource;
   width: number;
   height: number;
   release: () => void;
 };
 
-async function decode(blob: Blob): Promise<Decoded> {
+/**
+ * Reads a format the browser can't. Resolves to null if the file isn't one it handles, and
+ * rejects with a message for the user if it is but can't be read.
+ */
+export type FallbackDecoder = (blob: Blob) => Promise<Decoded | null>;
+
+async function decode(blob: Blob, fallback?: FallbackDecoder): Promise<Decoded> {
   if (typeof createImageBitmap === "function") {
     try {
       // "from-image" bakes the EXIF rotation into the pixels, so the result looks right
@@ -46,8 +52,11 @@ async function decode(blob: Blob): Promise<Decoded> {
     };
   } catch {
     URL.revokeObjectURL(url);
-    throw new Error("This browser can't read that file as an image.");
   }
+  // The browser's own decoders come first, so a format it already knows costs nothing extra.
+  const decoded = await fallback?.(blob);
+  if (decoded) return decoded;
+  throw new Error("This browser can't read that file as an image.");
 }
 
 export type EncodeOptions = {
@@ -56,6 +65,8 @@ export type EncodeOptions = {
   quality?: number;
   /** Scale down so the longest side is at most this many pixels. */
   maxSide?: number;
+  /** Tried when the browser can't decode the file on its own. */
+  fallbackDecoder?: FallbackDecoder;
 };
 
 export type EncodeResult = {
@@ -71,7 +82,7 @@ export type EncodeResult = {
  * carried over, the result has no EXIF, GPS, XMP, comments, colour profile or thumbnails.
  */
 export async function reencodeImage(input: Blob, options: EncodeOptions): Promise<EncodeResult> {
-  const decoded = await decode(input);
+  const decoded = await decode(input, options.fallbackDecoder);
   try {
     let { width, height } = decoded;
     if (!width || !height) throw new Error("That image has no pixel size, so it can't be re-encoded.");

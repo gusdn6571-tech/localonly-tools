@@ -6,7 +6,7 @@ writes a static site to `out/`, and every tool processes files on the visitor's 
 | Route | Tool |
 | --- | --- |
 | `/exif-remover` | Lists the EXIF, GPS, XMP and other hidden data in JPG, PNG and WebP images, then writes clean copies and re-scans them to confirm nothing is left |
-| `/image-converter` | Batch convert and compress to WebP, PNG or JPG with a quality slider, optional resize and ZIP download |
+| `/image-converter` | Batch convert and compress to WebP, PNG or JPG with a quality slider, optional resize and ZIP download. Reads HEIC/HEIF too (`libheif-js`, WebAssembly in a worker) |
 | `/pdf-merge-split` | Merge and reorder PDFs, or extract, reorder and split pages (`pdf-lib`) |
 | `/screenshot-redact` | Canvas editor: black, blur or pixelate boxes over a screenshot, export or copy a PNG |
 | `/json-csv-converter` | JSON, CSV and YAML converter, formatter and validator with copy and download |

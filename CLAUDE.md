@@ -8,7 +8,7 @@
 ```bash
 npm run dev          # http://localhost:3000
 npm test             # node --test, src/lib/*.test.ts (의존성 없음)
-npm run build        # next build + scripts/fix-export-segments.mjs → out/
+npm run build        # next build + scripts/fix-export-segments.mjs + scripts/drop-worker-source.mjs → out/
 npm run preview      # out/ 정적 서빙 http://localhost:4173 (Cloudflare Pages처럼 clean URL)
 npm run typecheck
 ```
@@ -18,14 +18,20 @@ npm run typecheck
 - `src/lib/tools.ts` — 도구 레지스트리(카피·FAQ·메타). 랜딩·내비·푸터·sitemap이 여기서 파생됨
 - `src/lib/site.ts` — 사이트 URL, AdSense, 후원 링크, 연락처 (전부 `NEXT_PUBLIC_*` 빌드타임 env)
 - `src/lib/*.ts` — 프레임워크 무관 로직: `exif`(메타데이터 스캔), `strip`(바이트 단위 제거),
-  `image`(캔버스 재인코딩), `csv`, `data-convert`, `page-ranges`, `redact`
+  `image`(캔버스 재인코딩), `csv`, `data-convert`, `page-ranges`, `redact`,
+  `heic`(HEIC/HEIF 시그니처 판별·색공간 판독·오류 분류, 순수 로직)
+- `src/lib/heic-decode.ts` + `src/lib/heic.worker.ts` — HEIC 디코딩(libheif-js WASM, 웹 워커). 이미지 변환기만 import 한다.
+  `image.ts`는 `fallbackDecoder` 옵션으로만 받으므로 다른 라우트 번들에는 들어가지 않는다
 - `src/components/ToolPage.tsx` — 모든 도구 라우트의 공통 틀(H1·배지·How-to·FAQ·JSON-LD·AdSlot)
 - `src/components/tools/*` — 도구별 클라이언트 컴포넌트
 - `src/app/<slug>/page.tsx` — 라우트. 메타데이터는 `toolMetadata(tool)`
 
 ## Conventions
 - 파일은 절대 서버로 보내지 않는다. `fetch`/API 라우트/서버 액션/외부 CDN 스크립트 추가 금지(광고 스크립트 제외).
+  유일한 `fetch`는 `heic.worker.ts`가 이 사이트의 정적 자산(`/_next/static/media/libheif.*.wasm`)을 받는 GET 하나다.
 - 도구가 쓰는 라이브러리는 동적 import 하지 말고 정적 import: 페이지 로드 후 오프라인에서도 동작해야 함.
+  HEIC 디코더(WASM 1.4MB)만 예외적으로 워커 + 별도 자산이다: `/image-converter`가 마운트되면 `preloadHeicDecoder()`가
+  백그라운드로 미리 받아 두므로 오프라인 규칙은 지켜지고 렌더 경로 JS는 늘지 않는다. HEIC를 직접 여는 브라우저에서는 받지 않는다.
 - `src/lib`에서 테스트 대상 모듈의 상대 import는 `.ts` 확장자를 붙인다(Node가 타입 스트리핑으로 직접 실행).
   enum·parameter property 등 지울 수 없는 TS 문법 금지(`erasableSyntaxOnly`).
 - UI 문구는 영어, sentence case. 색은 `globals.css`의 CSS 변수(`bg-paper`, `text-muted`, `border-line` …)만 사용.
@@ -60,3 +66,11 @@ npm run typecheck
   한 번 더 걷어낸다. "메타데이터 0" 검증은 이 단계에 의존한다.
 - 최신 V8의 `JSON.parse` 오류에는 위치가 없는 경우가 있어 `findJsonError`로 줄·열을 직접 계산한다.
 - 실기기(iOS Safari 등) 동작은 미검증: Safari는 캔버스 WebP 인코딩을 못 할 수 있어 PNG 폴백 경로가 있다.
+- HEIC: 브라우저 자체 디코딩을 먼저 시도하고(Safari 17+), 실패하면 libheif 워커로 넘어간다. Chromium에서만 검증했고
+  Safari 네이티브 경로와 Firefox는 미검증이다. `libheif-js`의 wasm 빌드는 동기식으로 초기화되므로 워커 밖에서는 쓸 수 없다.
+- libheif는 디코딩 못 한 타일을 빈 채로 두고 경고만 남긴다(잘린 파일이 초록 타일로 "성공"함). 그래서 워커가
+  `_heif_image_get_decoding_warnings`를 확인해 손상 파일로 처리한다. 비트가 깨진 HEVC 데이터는 디코더가 감춰서 오류 없이 변환된다.
+- libheif 로더가 Node 분기에서 `fs`·`path`·`crypto`를 참조해 `next.config.ts`의 `turbopack.resolveAlias`로 `src/lib/empty.ts`에 연결했다.
+- Turbopack은 `new Worker(new URL("./x.worker.ts", import.meta.url))`의 원본 소스를 `out/_next/static/media/`에도 복사한다.
+  `scripts/drop-worker-source.mjs`가 빌드 뒤에 지우고, `tsconfig.json`은 `out`을 제외한다. Turbopack은 워커 옵션의 `type`을 버린다(항상 classic).
+- libheif·libde265는 LGPL-3.0이다. `/about`의 고지와 `public/licenses/libheif.txt`를 지우지 않는다.

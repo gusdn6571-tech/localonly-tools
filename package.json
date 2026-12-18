@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/fix-export-segments.mjs",
+    "build": "next build && node scripts/fix-export-segments.mjs && node scripts/drop-worker-source.mjs",
     "preview": "node scripts/serve-out.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "jszip": "^3.10.2",
+    "libheif-js": "1.23.7",
     "next": "16.5.3",
     "pdf-lib": "^1.17.1",
     "react": "19.3.1",

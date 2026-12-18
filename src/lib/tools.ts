@@ -74,17 +74,18 @@ export const TOOLS: Tool[] = [
     slug: "image-converter",
     name: "Image Converter",
     navLabel: "Image converter",
-    summary: "Convert a batch of images to WebP, JPG or PNG, shrink them with a quality slider and download one ZIP.",
-    formats: "WebP, PNG, JPG",
-    metaTitle: "Convert & Compress Images to WebP, PNG, JPG",
+    summary:
+      "Convert a batch of images, iPhone HEIC photos included, to JPG, PNG or WebP, shrink them with a quality slider and download one ZIP.",
+    formats: "HEIC, WebP, PNG, JPG",
+    metaTitle: "Convert HEIC to JPG, PNG, WebP & Compress Images",
     metaDescription:
-      "Batch convert and compress images between WebP, PNG and JPG with a quality slider and ZIP download. Everything runs in your browser and nothing is uploaded.",
+      "Convert iPhone HEIC photos and other images to JPG, PNG or WebP in batches, with a quality slider and ZIP download. Runs in your browser: nothing is uploaded.",
     h1: "Convert and compress images",
     intro:
-      "Turn a batch of images into WebP, JPG or PNG, shrink them with the quality slider, and download everything as one ZIP.",
+      "Turn a batch of images, including HEIC photos from an iPhone, into JPG, PNG or WebP, shrink them with the quality slider, and download everything as one ZIP.",
     category: "MultimediaApplication",
     steps: [
-      "Drop your images. JPG, PNG and WebP always work; GIF, BMP and AVIF work if your browser can open them.",
+      "Drop your images. JPG, PNG, WebP and HEIC always work; GIF, BMP and AVIF work if your browser can open them.",
       "Pick the output format and quality. Set a maximum side length if the images should also be scaled down.",
       "Convert, compare the sizes, then download single files or the whole batch as a ZIP.",
     ],
@@ -110,9 +111,9 @@ export const TOOLS: Tool[] = [
           "No. Converted files are written from pixels only, so GPS position, camera details and other metadata are not carried over.",
       },
       {
-        question: "Can it convert HEIC photos from an iPhone?",
+        question: "Can it convert HEIC photos from an iPhone to JPG?",
         answer:
-          "Only in a browser that can open HEIC on its own, which today means Safari. Chrome, Edge and Firefox report HEIC files as unreadable.",
+          "Yes. Drop .heic or .heif files and pick JPG, PNG or WebP. A browser that can open HEIC itself does so; in the others, such as Chrome, Edge and Firefox, a decoder that is part of this page reads the file. Either way the photo stays on your device. A Live Photo gives its still image, and photos saved in the wider Display P3 color are converted to standard sRGB.",
       },
       {
         question: "What happens to transparency when converting to JPG?",

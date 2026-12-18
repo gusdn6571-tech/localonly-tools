@@ -1,10 +1,11 @@
 "use client";
 
 import JSZip from "jszip";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dropzone } from "@/components/Dropzone";
 import { CloseIcon, DownloadIcon } from "@/components/icons";
 import { downloadBlob, formatBytes, sizeChange, splitName, uniqueName } from "@/lib/files";
+import { decodeHeic, preloadHeicDecoder } from "@/lib/heic-decode";
 import { OUTPUT_EXTENSION, OUTPUT_LABEL, reencodeImage, type OutputType } from "@/lib/image";
 
 type Converted = {
@@ -36,6 +37,11 @@ export function ImageConverter() {
   const [zipping, setZipping] = useState(false);
   const run = useRef(0);
 
+  // Fetched up front, not on the first HEIC file, so the tool keeps working offline.
+  useEffect(() => {
+    void preloadHeicDecoder();
+  }, []);
+
   const lossless = type === "image/png";
   const side = Number.parseInt(maxSide, 10);
   const maxSidePx = Number.isFinite(side) && side > 0 ? side : undefined;
@@ -61,6 +67,7 @@ export function ImageConverter() {
           type,
           quality: lossless ? undefined : quality / 100,
           maxSide: maxSidePx,
+          fallbackDecoder: decodeHeic,
         });
         if (result.type !== type) {
           throw new Error(`This browser can't write ${OUTPUT_LABEL[type]} files. Try Chrome, Edge or Firefox, or pick another format.`);
@@ -116,11 +123,11 @@ export function ImageConverter() {
   return (
     <div className="space-y-5">
       <Dropzone
-        accept="image/*"
+        accept="image/*,.heic,.heif"
         onFiles={addFiles}
         compact={items.length > 0}
         title={items.length > 0 ? "Drop more images, or" : "Drop images here"}
-        hint="JPG, PNG, WebP and any other image your browser can open. Batches are fine."
+        hint="JPG, PNG, WebP, iPhone HEIC photos and any other image your browser can open. Batches are fine."
         buttonLabel={items.length > 0 ? "Add images" : "Choose images"}
       />
 
