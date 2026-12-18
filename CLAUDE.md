@@ -46,6 +46,8 @@ npm run typecheck
 - AdSense: 게시자 ID는 Cloudflare **Production** 빌드 변수 `NEXT_PUBLIC_ADSENSE_CLIENT`에만 있다(레포·로컬·preview 배포에는 없음).
   설정되면 `google-adsense-account` 메타태그, `/ads.txt`, 광고 스크립트가 켜진다. 광고 단위 ID
   (`NEXT_PUBLIC_ADSENSE_SLOT_*`)를 넣기 전에는 `AdSlot`이 비어 있다. 변수를 바꾸면 재배포해야 반영된다.
+- 공개 연락처(`/about`, `/privacy`)도 같은 방식: Cloudflare Production 변수 `NEXT_PUBLIC_CONTACT_EMAIL`.
+  커밋 없이 변수만 바꿨을 때는 대시보드 Deployments의 최신 배포에서 Retry deployment로 재배포한다.
 - `NEXT_PUBLIC_SITE_URL`은 Cloudflare에 아직 설정하지 않았다: 코드 기본값이 pages.dev 주소와 같아서다.
   도메인을 붙이면 Cloudflare 빌드 변수로 넣고 재배포한다(canonical·sitemap·robots에 박힘).
 
